@@ -16,26 +16,28 @@ export const projects: Project[] = [
       "Offline audio research toolkit — generate test signals, run DSP experiments, and visualize results.",
     tags: ["offline", "research", "plotting"],
     filename: "main.rs",
-    code: `use audio_lab::{signal, plot};
+    code: `use audio_lab::{plot, signal::{self, fs::npy, playback}};
 
 // Generate a logarithmic sweep and pink noise
 let sweep = signal::generate_sweep(
     48_000,
     20.0..20_000.0,
-    &signal::SweepConfig::default(),
+    signal::SweepConfig::default(),
 )?;
-let noise = signal::generate_noise(48_000, &signal::NoiseConfig {
+let noise = signal::generate_noise(48_000, signal::NoiseConfig {
     spectrum: signal::Spectrum::Pink,
     amplitude: 0.2,
     ..Default::default()
 })?;
 
 // Mix, inspect, save, and play back
-let mixed = audio_lab::mix_time!(sweep, noise)?;
-plot::show_freq("spectrum", &mixed.into_freq(), Default::default())?;
+let mixed = signal::mix_time!(sweep, noise)?;
+plot::show_freq("spectrum", &[&mixed.to_freq()])?;
 npy::write_npy_time(&mixed, "test.npy")?;
 playback::play(&mixed)?;`,
     github: "https://github.com/neodsp/audio-lab",
+    crates: "https://crates.io/crates/audio-lab",
+    docs: "https://docs.rs/audio-lab",
   },
   {
     name: "audio-blocks",
@@ -64,9 +66,7 @@ for channel in block.channels_mut() {
       "Read any audio format and write WAV files with a simple, ergonomic API.",
     tags: ["16+ formats", "symphonia", "resampling"],
     filename: "main.rs",
-    code: `use audio_file::read;
-
-// Read any audio format — MP3, FLAC, WAV, OGG, AAC...
+    code: `// Read any audio format — MP3, FLAC, WAV, OGG, AAC...
 let audio = audio_file::read::<f32>(
     "recording.mp3",
     Default::default(),
@@ -87,21 +87,22 @@ println!("Samples: {}", audio.samples_interleaved.len());`,
     filename: "main.rs",
     code: `use audio_host::*;
 
-let host = AudioHost::new()?;
+let mut host = AudioHost::new()?;
 
 host.start(
-    Config {
-        num_input_channels: 2,
-        num_output_channels: 2,
-        sample_rate: 48000,
-        num_frames: 512,
-    },
+    Config::default()
+        .with_input_channels(2)
+        .with_output_channels(2)
+        .with_sample_rate(48000)
+        .with_num_frames(512),
     // Real-time audio callback
     move |input, mut output| {
         output.copy_from_block(&input);
     },
 )?;`,
     github: "https://github.com/neodsp/audio-host",
+    crates: "https://crates.io/crates/audio-host",
+    docs: "https://docs.rs/audio-host",
   },
   {
     name: "web-audio",
