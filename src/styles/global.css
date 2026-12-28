@@ -126,15 +126,33 @@ a:hover {
     overflow: hidden;
 }
 
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+        ellipse 50% 50% at 80% 50%,
+        rgba(168, 85, 247, 0.2),
+        transparent
+    );
+    pointer-events: none;
+}
+
 .hero-waveform {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    inset: 0;
     width: 100%;
-    max-width: 900px;
-    opacity: 0.04;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
     pointer-events: none;
+    /* Fade out behind the text */
+    -webkit-mask-image: linear-gradient(
+        to right,
+        rgba(0, 0, 0, 0.2) 35%,
+        #000 62%
+    );
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.2) 35%, #000 62%);
 }
 
 .hero-content {
@@ -376,6 +394,15 @@ a:hover {
 @media (min-width: 768px) {
     .projects-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 1100px) {
+    /* The text covers most of the wave here, so keep it subtle */
+    .hero-waveform {
+        opacity: 0.3;
+        -webkit-mask-image: none;
+        mask-image: none;
     }
 }
 
